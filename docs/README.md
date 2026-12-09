@@ -7,6 +7,7 @@
 | [REST v2](rest_v2.md) | 查詢用戶端建構方式、服務欄位與可呼叫的方法。 |
 | [WebSocket v2](ws_v2.md) | 查詢連線、頻道訂閱、重連與本機訂單簿的用法。 |
 | [Legacy v1](v1.md) | 查詢 v1 REST 方法與 WebSocket 服務。 |
+| [v1 套件使用範例](../v1/doc.go) | 查看如何匯入 v1、建立用戶端、設定憑證，以及查詢交易對和帳戶資訊。 |
 | [WebSocket 訂單簿範例](../examples/v2/ws-book/README.md) | 示範訂閱公開訂單簿和成交頻道，並驗證訂單簿 checksum。 |
 | [專案概覽](project-brief.md) | 了解套件分工、相依套件與開發待辦。 |
 | [AGENTS.md](../AGENTS.md) | 查閱專案開發規則與驗證命令。 |

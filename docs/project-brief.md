@@ -30,6 +30,7 @@ v1 的維護範圍與新增 v2 端點的模型規則見 [AGENTS.md](../AGENTS.md
 
 ## 待辦 / 下一步
 
-- 為仍回傳原始陣列的 v2 REST 方法補具名模型與單元測試，包括 `Account`、`Movements`、`Alerts`、`Settings`。
+- 為仍回傳原始陣列的 v2 REST 方法補具名模型，包括 `Account`、`Movements`、`Alerts`、`Settings`。
+- 為 `5026f24` 新增的 v2 REST 端點補齊單元測試，涵蓋已回傳具名模型的 `Positions.History` 與 `Positions.Audit`。
 - 評估 Go 最低語言版本及 `gorilla/websocket`、`stretchr/testify`、`op/go-logging` 的相依版本。
 - 評估是否依使用情境將 `rest.Client` 的服務拆成較小的介面。

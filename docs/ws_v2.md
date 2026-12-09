@@ -8,9 +8,11 @@ import "github.com/wanth1997/GoBitfinex/v2/websocket"
 
 Create a client with `websocket.New()` and call `Connect()` once. Read events and data from `client.Listen()`. The listener stays open across socket reconnects. Calling `client.Close()` closes the listener.
 
-The public subscription methods are `SubscribeTicker`, `SubscribeTrades`, `SubscribeBook`, `SubscribeCandles` and `SubscribeStatus`. Each returns a subscription ID and an error. Use the ID with `LookupSubscription` or `Unsubscribe`. For a subscription that starts on the first `*websocket.InfoEvent`, see the [public trade feed example](../examples/v2/trade-feed/main.go).
+The public subscription methods are `SubscribeTicker`, `SubscribeTrades`, `SubscribeBook`, `SubscribeCandles` and `SubscribeStatus`. Each returns a subscription ID (`SubID`) and an error. After a successful send, you can use the ID immediately with `LookupSubscription`. Before calling `Unsubscribe`, wait for `client.Listen()` to deliver a `*websocket.SubscribeEvent` with the same `SubID`. This confirms the server has assigned a channel ID.
 
-For a client that reads authenticated events, see the [private feed example](../examples/v2/ws-private/main.go).
+Every `*websocket.InfoEvent` triggers `SubscribeTrades` in the [public trade feed example](../examples/v2/trade-feed/main.go). With the default `ResubscribeOnReconnect` setting, subscribe manually just once, after the first successful connection. On reconnect, the client resends the existing public subscription before delivering the opening info event.
+
+The [private feed example](../examples/v2/ws-private/main.go) requires `BFX_API_URI` to point to a WebSocket V2 endpoint that supports authentication. It reads its credentials from `BFX_API_KEY` and `BFX_API_SECRET`.
 
 ## Connection settings
 

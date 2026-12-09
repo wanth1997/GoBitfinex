@@ -73,7 +73,7 @@ The original generated WebSocket listing is in the [archive](docs/archive/ws_v2-
 
 #### Authentication
 
-The REST examples use the authenticated client created in the [quickstart](#quickstart).
+For the queries below, use the `authClient` created with `Credentials` as `client`. See [REST V2 client initialization](docs/rest_v2.md#client-initialization).
 
 #### Subscribe to Trades (WebSocket)
 
@@ -101,10 +101,10 @@ if err != nil {
 More programs are available in the [examples directory](examples/).
 
 - [Creating/updating an order](examples/v2/ws-update-order/main.go)
-- [Subscribing to order book updates](examples/v2/book-feed/main.go)
+- [Subscribing to order book updates](examples/v2/ws-book/main.go)
 - [Integrating a custom logger](examples/v2/ws-custom-logger/main.go)
-- [Submitting funding offers](examples/v2/rest-funding/main.go)
-- [Retrieving active positions](examples/v2/rest-positions/main.go)
+- [Changing a funding credit's keep setting, then submitting and canceling a funding offer](examples/v2/rest-funding/main.go)
+- [Listing active positions, then requesting a claim using a fixed position ID](examples/v2/rest-positions/main.go)
 
 ## V1 API Note
 
