@@ -2,15 +2,11 @@
 
 ## 專案是什麼
 
-Bitfinex REST 與 WebSocket Go API SDK（module `github.com/wanth1997/GoBitfinex`，remote `wanth1997/GoBitfinex`），同時提供 `v2/rest`、`v2/websocket` 與向後相容的 legacy `v1` 套件（`go 1.21`，`toolchain go1.26.10`）。
+本專案維護 Bitfinex 的 Go SDK，提供 v2 與 legacy v1 的 REST 和 WebSocket 用戶端。
 
 ## 架構速覽
 
-- `v2/rest/`：REST v2 client（23 個 service，掛載於 `rest.Client`）。
-- `v2/websocket/`：WebSocket v2 client（連線管理、心跳、自動重連、orderbook checksum、頻道訂閱）。
-- `pkg/models/`：27 個共用資料模型子套件；`pkg/mux/`：連線多工器；`pkg/convert/`、`pkg/utils/`：型別轉換與 Nonce 產生器。
-- `v1/`：Legacy REST + WebSocket client（凍結不再新增功能；所有公開 REST service 方法皆帶 `V1` 前綴，如 `V1Get`、`V1All`）。
-- `tests/integration/{v1,v2}`：整合與 mock WS 測試；`examples/`：使用範例。
+套件分工與待辦事項見[專案概覽](docs/project-brief.md)。Go 語言版本、工具鏈與相依套件以 [go.mod](go.mod) 為準。
 
 ## 驗證命令
 
@@ -24,12 +20,12 @@ go test ./v1/... ./v2/... ./pkg/...
 
 ## 專案特有規則與禁忌
 
-- Module 路徑固定為 `github.com/wanth1997/GoBitfinex`（本機資料夾名為 `bitfinex-api-go`，import 不可混用舊名）。
+- Module 路徑固定為 `github.com/wanth1997/GoBitfinex`，import 使用此路徑。
 - `v1/` 僅維持相容修復，公開 REST service 方法一律保留 `V1` 前綴；新功能只加在 `v2/`。
 - 新增 `v2/rest` endpoint 時，優先在 `pkg/models/` 補齊對應型別與單元測試，避免擴大裸 `[]interface{}` 回傳面。
 
 ## 相關文件
 
-- `docs/project-brief.md` — 專案全貌與待辦
-- `docs/work-log.md` — 工作記錄（最新在最上方）
-- `docs/rest_v2.md`、`docs/ws_v2.md`、`docs/v1.md` — API 參考索引（完整型別與註解以 `go doc` 為準）
+API 參考、工作記錄與歷史文件見[文件索引](docs/README.md)。完整的 Go 型別與方法簽名可用 `go doc` 查詢。
+
+`make gen-docs` 會以 `godocdown` 的輸出覆寫三份手動維護的 API 參考文件。
