@@ -1,18 +1,21 @@
 # Bitfinex Trading Library for Go
 
-A Go reference implementation of the Bitfinex API for both REST and websocket interaction.
+A Go client for the Bitfinex REST and WebSocket APIs.
 
 ### Features
-* REST V1/V2 and Websocket V2
+
+* REST and WebSocket V2, with a legacy V1 client for both protocols
 * Connection multiplexing with automatic load balancing
-* Types for all data schemas
-* Safe concurrent close and reconnection handling
+* Typed models for orders, trades and market data. Some REST methods, including `Account.UserInfo`, return `[]interface{}`.
+* Configurable WebSocket reconnection and resubscription
 * Go 1.21+
 
 ## Installation
 
+From your Go module, install the V2 packages used by your application.
+
 ```bash
-go get github.com/wanth1997/GoBitfinex
+go get github.com/wanth1997/GoBitfinex/v2/rest github.com/wanth1997/GoBitfinex/v2/websocket
 ```
 
 ## Quickstart
@@ -58,53 +61,23 @@ func main() {
 
 ## Available REST V2 Services
 
-| Service | Description |
-|---------|-------------|
-| `Platform` | Platform operational status |
-| `Tickers` | Ticker data (single, multi, all) |
-| `TickersHistory` | Historical ticker data |
-| `Book` | Order book with configurable precision |
-| `Candles` | OHLCV candlestick data |
-| `Trades` | Public and authenticated trade history |
-| `Stats` | Funding, credit, position, volume statistics |
-| `Status` | Derivative status (current and historical) |
-| `Currencies` | Platform configuration and currency info |
-| `Market` | Average execution price, FX rates |
-| `Orders` | Active orders, history, submit/update/cancel, multi-ops |
-| `Positions` | Active positions, history, audit, snapshots, claim, increase |
-| `Wallet` | Wallets, transfer, deposit address, withdraw |
-| `Ledgers` | Ledger history |
-| `Funding` | Offers, loans, credits, trades, auto-renew, keep, close |
-| `Derivatives` | Collateral set/limits |
-| `Invoice` | Lightning Network deposit invoices |
-| `Account` | User info, summary, margin info, available balance, login/audit history |
-| `Movements` | Deposit/withdrawal history |
-| `Alerts` | Price alert list, set, delete |
-| `Settings` | User settings read/write/delete |
-| `Liquidations` | Historical liquidation data |
-| `Rankings` | Leaderboard standings |
+Find each service, its purpose and its methods in the [REST V2 service table](docs/rest_v2.md#services-restclient).
 
 ## Docs
 
-The [documentation index](docs/README.md) lists the API references, project notes and archived material.
+Read the [REST V2](docs/rest_v2.md), [WebSocket V2](docs/ws_v2.md) and [legacy V1](docs/v1.md) API references, or browse the [documentation index](docs/README.md).
+
+The original generated WebSocket listing is in the [archive](docs/archive/ws_v2-godocdown.md).
 
 ## Examples
 
 #### Authentication
 
-```go
-client := rest.NewClient().Credentials("API_KEY", "API_SEC")
-```
+The REST examples use the authenticated client created in the [quickstart](#quickstart).
 
-#### Subscribe to Trades (Websocket)
+#### Subscribe to Trades (WebSocket)
 
-```go
-// using github.com/wanth1997/GoBitfinex/v2/websocket
-_, err := client.SubscribeTrades(context.Background(), "tBTCUSD")
-if err != nil {
-    log.Printf("could not subscribe to trades: %s", err.Error())
-}
-```
+For a complete example that connects a WebSocket client, subscribes to `tBTCUSD` and reads trade events, see the [public trade feed](examples/v2/trade-feed/main.go).
 
 #### Get Order History (REST)
 
@@ -125,24 +98,23 @@ if err != nil {
 }
 ```
 
-See the **[examples](https://github.com/wanth1997/GoBitfinex/tree/master/examples)** directory for more, including:
+More programs are available in the [examples directory](examples/).
 
-- [Creating/updating an order](https://github.com/wanth1997/GoBitfinex/blob/master/examples/v2/ws-update-order/main.go)
-- [Subscribing to orderbook updates](https://github.com/wanth1997/GoBitfinex/blob/master/examples/v2/book-feed/main.go)
-- [Integrating a custom logger](https://github.com/wanth1997/GoBitfinex/blob/master/examples/v2/ws-custom-logger/main.go)
-- [Submitting funding offers](https://github.com/wanth1997/GoBitfinex/blob/master/examples/v2/rest-funding/main.go)
-- [Retrieving active positions](https://github.com/wanth1997/GoBitfinex/blob/master/examples/v2/rest-positions/main.go)
+- [Creating/updating an order](examples/v2/ws-update-order/main.go)
+- [Subscribing to order book updates](examples/v2/book-feed/main.go)
+- [Integrating a custom logger](examples/v2/ws-custom-logger/main.go)
+- [Submitting funding offers](examples/v2/rest-funding/main.go)
+- [Retrieving active positions](examples/v2/rest-positions/main.go)
 
 ## V1 API Note
 
-The V1 API is fully functional but considered legacy. All V1 service methods are prefixed with `V1` for explicit version identification:
+The legacy client prefixes its REST service methods with `V1`. See the [V1 API reference](docs/v1.md).
 
 ```go
 import "github.com/wanth1997/GoBitfinex/v1"
 
 client := bitfinex.NewClient().Auth(key, secret)
 
-// V1 methods use V1 prefix
 ticker, err := client.Ticker.V1Get("btcusd")
 orders, err := client.Orders.V1All()
 ```
@@ -151,7 +123,11 @@ orders, err := client.Orders.V1All()
 
 ### Is there any rate limiting?
 
-For a Websocket connection there is no limit to the number of requests sent down the connection (unlimited order operations) however an account can only create 15 new connections every 5 mins and each connection is only able to subscribe to 30 inbound data channels. This library handles all of the load balancing/multiplexing for channels and will automatically create/destroy new connections when needed.
+For the SDK's subscription capacity and how it opens additional sockets, see the [WebSocket connection settings](docs/ws_v2.md#connection-settings).
+
+The exchange limits and formula below were recorded in this project's 2019 FAQ (commit `3d1dd84`).
+
+For a Websocket connection there is no limit to the number of requests sent down the connection (unlimited order operations) however an account can only create 15 new connections every 5 mins and each connection is only able to subscribe to 30 inbound data channels.
 
 For REST the base limit per-user is 1,000 orders per 5 minute interval, and is shared between all account API connections. It increases proportionally to your trade volume based on the following formula:
 

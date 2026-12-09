@@ -27,3 +27,5 @@ go test ./v1/... ./v2/... ./pkg/...
 ## 相關文件
 
 API 參考、工作記錄與歷史文件見[文件索引](docs/README.md)。完整的 Go 型別與方法簽名可用 `go doc` 查詢。
+
+`make gen-docs` 會以 `godocdown` 的輸出覆寫三份手動維護的 API 參考文件。

@@ -1,3 +1,5 @@
+> Historical `godocdown` snapshot. For current methods and examples, see the [WebSocket V2 reference](../ws_v2.md).
+
 # websocket
 --
     import "github.com/wanth1997/GoBitfinex/v2/websocket"

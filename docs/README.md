@@ -5,6 +5,7 @@
 | [專案 README](../README.md) | 安裝 SDK、快速上手、使用範例與常見問題。 |
 | [文件索引](README.md) | 查找 API 參考、維護文件與歷史資料。 |
 | [REST v2](rest_v2.md) | 查詢用戶端建構方式、服務欄位與可呼叫的方法。 |
+| [WebSocket v2](ws_v2.md) | 查詢連線、頻道訂閱、重連與本機訂單簿的用法。 |
 | [Legacy v1](v1.md) | 查詢 v1 REST 方法與 WebSocket 服務。 |
 | [WebSocket 訂單簿範例](../examples/v2/ws-book/README.md) | 示範訂閱公開訂單簿和成交頻道，並驗證訂單簿 checksum。 |
 | [專案概覽](project-brief.md) | 了解套件分工、相依套件與開發待辦。 |
