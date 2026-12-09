@@ -10,7 +10,7 @@ Create a client with `websocket.New()` and call `Connect()` once. Read events an
 
 The public subscription methods are `SubscribeTicker`, `SubscribeTrades`, `SubscribeBook`, `SubscribeCandles` and `SubscribeStatus`. Each returns a subscription ID (`SubID`) and an error. After a successful send, you can use the ID immediately with `LookupSubscription`. Before calling `Unsubscribe`, wait for `client.Listen()` to deliver a `*websocket.SubscribeEvent` with the same `SubID`. This confirms the server has assigned a channel ID.
 
-Every `*websocket.InfoEvent` triggers `SubscribeTrades` in the [public trade feed example](../examples/v2/trade-feed/main.go). With the default `ResubscribeOnReconnect` setting, subscribe manually just once, after the first successful connection. On reconnect, the client resends the existing public subscription before delivering the opening info event.
+Every `*websocket.InfoEvent` triggers `SubscribeTrades` in the [public trade feed example](../examples/v2/trade-feed/main.go). With the default `ResubscribeOnReconnect` setting, subscribe manually just once, after the first successful connection. In this public-only example, the SDK resends the subscription before delivering the opening `InfoEvent` on reconnect. If a reconnecting socket must reauthenticate, the SDK sends the authentication request, delivers the opening `InfoEvent`, and resends that socket's public subscriptions only after authentication succeeds.
 
 The [private feed example](../examples/v2/ws-private/main.go) requires `BFX_API_URI` to point to a WebSocket V2 endpoint that supports authentication. It reads its credentials from `BFX_API_KEY` and `BFX_API_SECRET`.
 
