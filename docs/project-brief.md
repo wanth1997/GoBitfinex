@@ -1,34 +1,36 @@
 # GoBitfinex
 
 ## 目標
-Bitfinex 交易所的官方 Go 語言 API 客戶端，提供 REST 與 WebSocket 兩種介面，支援 v1 (legacy) 與 v2 版本。
+
+GoBitfinex 提供 Bitfinex REST 與 WebSocket API 的 Go 用戶端，支援 v2 與 legacy v1。安裝方式與入門範例見[專案 README](../README.md)。
 
 ## 架構 / 技術棧
-- **語言：** Go 1.21（`go.mod` 釘選 `toolchain go1.26.10`）
-- **WebSocket：** gorilla/websocket（v2 主要）、gobwas/ws（pkg/mux）
-- **結構：**
-  - `v1/` — Legacy REST + WebSocket API
-  - `v2/rest/` — REST API v2（23 個 service，約 70 個 endpoint method）
-  - `v2/websocket/` — WebSocket API v2（含重連、心跳、訂閱管理）
-  - `pkg/models/` — 27 個 domain model 套件
-  - `pkg/utils/` — Nonce 產生器
-  - `pkg/mux/` — 訊息多工器
-- **測試：** stretchr/testify、httptest mock
+
+模組宣告 `go 1.21` 與 `toolchain go1.26.10`，版本資料見 [go.mod](../go.mod)。
+
+| 路徑 | 職責 |
+| --- | --- |
+| [v2/rest](../v2/rest/) | `rest.Client` 整合公開行情與需驗證的 REST 服務。 |
+| [v2/websocket](../v2/websocket/) | 透過 `gorilla/websocket` 管理連線、心跳、重連、頻道訂閱與訂單簿 checksum。 |
+| [v1](../v1/) | Legacy REST 用戶端與使用 `gorilla/websocket` 的 WebSocket 服務。 |
+| [pkg/models](../pkg/models/) | 27 個共用資料模型套件，涵蓋行情、訂單、持倉與資金資料。 |
+| [pkg/convert](../pkg/convert/) | 共用型別轉換函式。 |
+| [pkg/utils](../pkg/utils/) | 產生 REST 和 WebSocket 驗證所需的 nonce。 |
+| [pkg/mux](../pkg/mux/) | 獨立的 WebSocket 多工器，其底層用戶端使用 `gobwas/ws`。 |
+| [tests/integration](../tests/integration/) | v1、v2 整合測試，含連網測試及 v2 的模擬 WebSocket 測試。 |
+| [examples](../examples/) | 可對照用戶端呼叫方式的 Go 程式。 |
+
+套件單元測試使用 `testing`、`httptest` 與 `stretchr/testify`，驗證命令見 [AGENTS.md](../AGENTS.md#驗證命令)。
 
 ## 目前狀態
-- v1 API 功能完整但為 legacy，所有 REST service 公開方法已加上 `V1` 前綴以區分版本
-- v2 REST endpoint 覆蓋率約 95%（對比 Bitfinex 官方文件 73 個 endpoint）
-- v2 WebSocket 功能完整（含重連、心跳、訂閱管理）
-- 已完成 P0-P3 全面程式碼品質修復（2026-04-01）與 `toolchain go1.26.10` 安全升級（2026-10-23）
 
-## 重要決策
-- 保留 v1 向後相容但不再新增功能，所有 v1 REST service 方法加上 `V1` 前綴明確標示版本
-- WebSocket 使用 gorilla/websocket 而非 gobwas/ws（gobwas 僅用於 mux 模組）
-- 最低語言相容宣告為 Go 1.21（使用 `io.ReadAll` 等現代 API），並於 `go.mod` 釘選 `toolchain go1.26.10`
-- v2 新增 endpoint 暫以 `[]interface{}` 回傳，待後續逐步補齊 typed model 層
+已實作的 v2 REST 服務與方法見 [REST v2 服務表](rest_v2.md#services-restclient)。例如 `Orders.AllHistory` 回傳具名模型，`Account.UserInfo` 仍回傳 `[]interface{}`。
+
+v1 的維護範圍與新增 v2 端點的模型規則見 [AGENTS.md](../AGENTS.md#專案特有規則與禁忌)。過去的端點盤點、程式修復與工具鏈升級記錄見[工作記錄](work-log.md)。
 
 ## 待辦 / 下一步
-- 為新增的 v2 endpoint（account, movements, alerts, settings 等）建立 typed model
-- 為新增的 v2 endpoint 撰寫 unit test
-- 評估是否將 `go.mod` 最低語言版本與舊版相依套件（`gorilla/websocket`、`stretchr/testify`、已停更的 `op/go-logging`）現代化
-- v2/rest Client 的 23 個 service 可考慮拆分為更小的 interface（Interface Segregation）
+
+- 為仍回傳原始陣列的 v2 REST 方法補具名模型，包括 `Account`、`Movements`、`Alerts`、`Settings`。
+- 為 `5026f24` 新增的 v2 REST 端點補齊單元測試，涵蓋已回傳具名模型的 `Positions.History` 與 `Positions.Audit`。
+- 評估 Go 最低語言版本及 `gorilla/websocket`、`stretchr/testify`、`op/go-logging` 的相依版本。
+- 評估是否依使用情境將 `rest.Client` 的服務拆成較小的介面。
