@@ -86,9 +86,7 @@ func main() {
 
 ## Docs
 
-* **[V1](docs/v1.md)** - Legacy API documentation (all methods prefixed with `V1`)
-* **[V2 Rest](docs/rest_v2.md)** - REST V2 documentation
-* **[V2 Websocket](docs/ws_v2.md)** - Websocket V2 documentation
+The [documentation index](docs/README.md) lists the API references, project notes and archived material.
 
 ## Examples
 
