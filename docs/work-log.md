@@ -1,5 +1,19 @@
 # 工作記錄
 
+## 2026-12-10 06:50 — 文件對照程式校正與 WS v2 文件重整
+
+**改動摘要：** 以程式碼為準校正 README、AGENTS、project brief、REST v2、WS v2 與 v1 說明；把 godocdown 自動產生的舊版 WS v2 API 傾印移到 `docs/archive/`，`docs/ws_v2.md` 改寫為對照現行程式的精簡說明；新增 `docs/README.md` 索引。
+
+**修改的檔案：**
+- `README.md`、`AGENTS.md`、`docs/project-brief.md` — 對齊現行程式。
+- `docs/rest_v2.md`、`docs/v1.md` — 校正端點與用法說明。
+- `docs/ws_v2.md` — 改寫為現行 WS v2 用法說明。
+- `docs/archive/ws_v2-godocdown.md` — 歸檔舊版自動產生的 API 傾印。
+- `docs/README.md` — 新增文件索引。
+- `docs/work-log.md` — 本次紀錄。
+
+**原因/備註：** 只動文件。Code review R1 NOT_READY（6 MAJOR）→ R2 READY_WITH_MINOR（1 MINOR 已修）。
+
 ## 2026-11-22 18:46 — 補齊 Agent 文檔與同步 API 參考文件
 
 **改動摘要：** 新增根目錄 `AGENTS.md` 與 `CLAUDE.md`，補回 `docs/work-log.md` H1 標題，同步 `docs/project-brief.md`、`v1/doc.go`、`examples/v2/ws-book/README.md`，並將過時自動產生的 `docs/v1.md` 與 `docs/rest_v2.md` 改寫為對齊程式碼與 `go doc` 的精簡參考索引。
